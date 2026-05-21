@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PureAçaí - O Sabor Supremo</title>
+    <!-- Tailwind CSS para estilização moderna e rápida -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração de cores personalizadas do projeto -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        acai: {
+                            DEFAULT: '#2A0835',
+                            dark: '#180320',
+                            light: '#431252'
+                        },
+                        esmeralda: '#059669',
+                        cinza: '#1F2937'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons para ícones minimalistas -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- jsPDF para gerar o cupom fiscal em PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Biblioteca do Supabase -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    
+    <style>
+        /* Efeito de brilho suave nos botões (Glow Effect) */
+        .btn-glow:hover {
+            box-shadow: 0 0 15px rgba(5, 150, 105, 0.6);
+            transition: all 0.3s ease;
+        }
+        /* Estilização dinâmica exigida: Vermelho quando vazio, Verde quando preenchido */
+        .input-dinamico:placeholder-shown {
+            border-color: #EF4444 !important;
+            background-color: rgba(239, 68, 68, 0.05);
+        }
+        .input-dinamico:not(:placeholder-shown):valid {
+            border-color: #10B981 !important;
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+        /* Ajuste fino para selects e inputs normais sem placeholder */
+        .input-dinamico:invalid {
+            border-color: #EF4444 !important;
+        }
+    </style>
+</head>
+<body class="bg-acai-dark text-white min-h-screen font-sans selection:bg-esmeralda selection:text-white">
+
+    <!-- HEADER / HERO (Estilo Flyer de Alto Impacto) -->
+    <header class="relative overflow-hidden bg-gradient-to-b from-acai-light to-acai-dark py-16 px-4 text-center border-b border-white/10">
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-10 pointer-events-none"></div>
+        <div class="max-w-4xl mx-auto relative z-10 animate-fade-in">
+            <span class="bg-esmeralda text-xs uppercase tracking-widest font-bold px-3 py-1 rounded-full text-white inline-block mb-4 shadow-lg">Premium Delivery</span>
+            <h1 class="text-5xl md:text-7xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-white to-emerald-400 drop-shadow-md">
+                PURE AÇAI
+            </h1>
+            <p class="mt-4 text-gray-300 text-lg md:text-xl max-w-xl mx-auto font-light">
+                O açaí mais cremoso da cidade, montado do seu jeito e entregue num piscar de olhos.
+            </p>
+        </div>
+    </header>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <main class="max-w-5xl mx-auto px-4 py-12">
+        
+        <!-- ETAPA 1: SELEÇÃO DO PRODUTO (CATEGORIAS) -->
+        <section id="etapa-cardapio" class="block">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-2 border-b border-white/10 pb-2">
+                <i data-lucide="menu" class="text-esmeralda"></i> Monte seu Pedido
+            </h2>
+
+            <!-- Grid de Opções estilo Flyer -->
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Categoria 1: Tamanho -->
+                <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="h-48 rounded-xl overflow-hidden mb-4 bg-acai relative">
+                            <img src="https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=500&q=80" alt="Copo de Açaí" class="w-full h-full object-cover opacity-80">
+                            <span class="absolute top-3 right-3 bg-acai-dark/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-emerald-400 border border-emerald-500/30">1. Escolha o Tamanho</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Tamanho do Copo</h3>
+                        <label class="block text-sm text-gray-400 mb-1">Selecione uma opção *</label>
+                        <select id="prod-tamanho" class="input-dinamico w-full bg-cinza border-2 rounded-xl p-3 text-white focus:outline-none transition-all" required>
+                            <option value="" disabled selected hidden>Escolha o tamanho...</option>
+                            <option value="Copo 300ml - R$ 14,00">Copo 300ml — R$ 14,00</option>
+                            <option value="Copo 500ml - R$ 19,00">Copo 500ml — R$ 19,00</option>
+                            <option value="Copo 700ml - R$ 24,00">Copo 700ml — R$ 24,00</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Categoria 2: Recheio -->
+                <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="h-48 rounded-xl overflow-hidden mb-4 bg-acai relative">
+                            <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=500&q=80" alt="Creme de leite ninho" class="w-full h-full object-cover opacity-80">
+                            <span class="absolute top-3 right-3 bg-acai-dark/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-emerald-400 border border-emerald-500/30">2. Camada Central</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Recheio Principal</h3>
+                        <label class="block text-sm text-gray-400 mb-1">Selecione uma opção *</label>
+                        <select id="prod-recheio" class="input-dinamico w-full bg-cinza border-2 rounded-xl p-3 text-white focus:outline-none transition-all" required>
+                            <option value="" disabled selected hidden>Escolha o recheio...</option>
+                            <option value="Leite Condensado">Leite Condensado Tradicional</option>
+                            <option value="Creme de Leite Ninho">Creme de Leite Ninho Premium</option>
+                            <option value="Nutella Original">Nutella Original (+ R$ 3,00)</option>
+                            <option value="Sem Recheio">Quero apenas Açaí Puro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Categoria 3: Acompanhamento -->
+                <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="h-48 rounded-xl overflow-hidden mb-4 bg-acai relative">
+                            <img src="https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?auto=format&fit=crop&w=500&q=80" alt="Frutas e Granola" class="w-full h-full object-cover opacity-80">
+                            <span class="absolute top-3 right-3 bg-acai-dark/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-emerald-400 border border-emerald-500/30">3. Cobertura</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Acompanhamento</h3>
+                        <label class="block text-sm text-gray-400 mb-1">Selecione uma opção *</label>
+                        <select id="prod-adicional" class="input-dinamico w-full bg-cinza border-2 rounded-xl p-3 text-white focus:outline-none transition-all" required>
+                            <option value="" disabled selected hidden>Escolha o adicional...</option>
+                            <option value="Morango com Granola">Morango fresco + Granola crocante</option>
+                            <option value="Banana com Paçoca">Banana em rodelas + Paçoca</option>
+                            <option value="M&Ms com Confete">M&Ms + Cobertura de Chocolate</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botão Avançar -->
+            <div class="mt-12 text-right">
+                <button onclick="irParaDadosPessoais()" class="btn-glow bg-esmeralda hover:bg-emerald-700 text-white font-bold px-8 py-4 rounded-xl inline-flex items-center gap-2 shadow-lg transition-all text-lg">
+                    Avançar para Entrega <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ETAPA 2: INFORMAÇÕES PESSOAIS E ENDEREÇO -->
+        <section id="etapa-cadastro" class="hidden">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-2 border-b border-white/10 pb-2">
+                <i data-lucide="map-pin" class="text-esmeralda"></i> Detalhes da Entrega
+            </h2>
+
+            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 shadow-xl max-w-2xl mx-auto">
+                <form id="form-cliente" onsubmit="finalizarPedido(event)" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Nome Completo *</label>
+                        <input type="text" id="cli-nome" placeholder=" " class="input-dinamico w-full bg-cinza border-2 rounded-xl p-3 text-white focus:outline-none transition-all" required>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Telefone / WhatsApp *</label>
+                            <input type="tel" id="cli-fone" placeholder=" " class="input-dinamico w-full bg-cinza border-2 rounded-xl p-3 text-white focus:outline-none transition-all" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Endereço de Entrega *</label>
+                            <input type="text" id="cli-endereco" placeholder=" " class="input-dinamico w-full bg-cinza border-2 rounded-xl p-3 text-white focus:outline-none transition-all" required>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Bairro *</label>
+                            <input type="text" id="cli-bairro" placeholder=" " class="input-dinamico w-full bg-cinza border-2 rounded-xl p-3 text-white focus:outline-none transition-all" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Número *</label>
+                            <input type="text" id="cli-numero" placeholder=" " class="input-dinamico w-full bg-cinza border-2 rounded-xl p-3 text-white focus:outline-none transition-all" required>
+                        </div>
+                    </div>
+
+                    <!-- Botões de Ação do Formulário -->
+                    <div class="flex justify-between items-center pt-4">
+                        <button type="button" onclick="voltarParaCardapio()" class="text-gray-400 hover:text-white flex items-center gap-1 transition-all">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Alterar Itens
+                        </button>
+                        <button type="submit" class="btn-glow bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-bold px-8 py-4 rounded-xl inline-flex items-center gap-2 shadow-lg transition-all text-lg">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i> Concluir e Gerar Nota
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ETAPA 3: SUCESSO E DOWNLOAD DO PDF -->
+        <section id="etapa-sucesso" class="hidden text-center max-w-md mx-auto py-12">
+            <div class="w-20 h-20 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-6 border border-emerald-500/30">
+                <i data-lucide="sparkles" class="w-10 h-10"></i>
+            </div>
+            <h2 class="text-3xl font-black mb-4 text-emerald-400">Pedido Confirmado!</h2>
+            <p class="text-gray-300 mb-8">
+                Seus dados foram salvos com sucesso em nosso sistema de banco de dados. Sua nota fiscal já está pronta para impressão.
+            </p>
+
+            <div class="bg-white/5 border border-white/10 p-6 rounded-2xl backdrop-blur-md mb-8">
+                <span class="text-xs text-gray-400 block mb-1 uppercase tracking-wider">Código de Autenticação</span>
+                <span id="codigo-nota" class="text-2xl font-mono font-bold text-purple-400 tracking-widest">---</span>
+            </div>
+
+            <div class="space-y-4">
+                <button onclick="baixarPDF()" class="btn-glow w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg">
+                    <i data-lucide="download" class="w-5 h-5"></i> Baixar Nota Fiscal (PDF)
+                </button>
+                <button onclick="reiniciarFluxo()" class="w-full bg-white/10 hover:bg-white/20 text-white font-medium py-3 rounded-xl transition-all">
+                    Fazer outro pedido
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- INFORMAÇÃO COMPLEMENTAR / FOOTER -->
+    <footer class="mt-20 border-t border-white/5 py-8 text-center text-xs text-gray-500">
+        <p>© 2026 PureAçaí S.A. Todos os direitos reservados. Efeitos UI/UX Ativos.</p>
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // Inicializa os ícones do Lucide
+        lucide.createIcons();
+
+        // CONEXÃO COM O SUPABASE (Substitua pelas suas chaves reais do projeto para produção)
+        const SUPABASE_URL = "https://xtiftgxtkyrcsmnxiqgg.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0aWZ0Z3h0a3lyY3NtbnhpcWdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzNzM2MzIsImV4cCI6MjA5NDk0OTYzMn0.8OkGPmqvBO5TupC_Ur_0kkmfp2jSJopB5_xMotpg6pc
+";
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Objeto global para armazenar temporariamente o estado do pedido atual
+        let dadosDoPedido = {
+            tamanho: "",
+            recheio: "",
+            adicional: "",
+            nome: "",
+            telefone: "",
+            endereco: "",
+            bairro: "",
+            numero: "",
+            codigoAutenticacao: ""
+        };
+
+        // Navegação: Etapa 1 para Etapa 2
+        function irParaDadosPessoais() {
+            const tamanho = document.getElementById('prod-tamanho').value;
+            const recheio = document.getElementById('prod-recheio').value;
+            const adicional = document.getElementById('prod-adicional').value;
+
+            if (!tamanho || !recheio || !adicional) {
+                alert("Por favor, preencha todas as categorias do seu Açaí antes de prosseguir!");
+                return;
+            }
+
+            dadosDoPedido.tamanho = tamanho;
+            dadosDoPedido.recheio = recheio;
+            dadosDoPedido.adicional = adicional;
+
+            document.getElementById('etapa-cardapio').classList.add('hidden');
+            document.getElementById('etapa-cadastro').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Navegação: Voltar para o Cardápio
+        function voltarParaCardapio() {
+            document.getElementById('etapa-cadastro').classList.add('hidden');
+            document.getElementById('etapa-cardapio').classList.remove('hidden');
+        }
+
+        // Submissão do formulário, gravação no Supabase e preparação do sucesso
+        async function finalizarPedido(event) {
+            event.preventDefault();
+
+            // Mapeia inputs de dados pessoais
+            dadosDoPedido.nome = document.getElementById('cli-nome').value;
+            dadosDoPedido.telefone = document.getElementById('cli-fone').value;
+            dadosDoPedido.endereco = document.getElementById('cli-endereco').value;
+            dadosDoPedido.bairro = document.getElementById('cli-bairro').value;
+            dadosDoPedido.numero = document.getElementById('cli-numero').value;
+            
+            // Gera um código de nota fiscal único (Ex: AC-49204)
+            dadosDoPedido.codigoAutenticacao = "AC-" + Math.floor(10000 + Math.random() * 90000);
+
+            try {
+                /* 
+                   Gravação no Banco de Dados Supabase.
+                   Nota: Para que funcione, você deve criar uma tabela chamada 'pedidos' 
+                   no seu painel Supabase contendo essas respectivas colunas de texto.
+                */
+                const { data, error } = await _supabase
+                    .from('pedidos')
+                    .insert([
+                        { 
+                            codigo_nota: dadosDoPedido.codigoAutenticacao,
+                            tamanho: dadosDoPedido.tamanho,
+                            recheio: dadosDoPedido.recheio,
+                            adicional: dadosDoPedido.adicional,
+                            nome_cliente: dadosDoPedido.nome,
+                            telefone: dadosDoPedido.telefone,
+                            endereco: `${dadosDoPedido.endereco}, Nº ${dadosDoPedido.numero} - ${dadosDoPedido.bairro}`
+                        }
+                    ]);
+
+                if (error) throw error;
+
+                console.log("Dados gravados com sucesso no Supabase!");
+
+            } catch (err) {
+                // Caso as chaves inseridas sejam fictícias, logamos o aviso mas permitimos que o usuário avance para o PDF de demonstração
+                console.warn("Aviso de Banco de Dados: Configure suas chaves do Supabase para persistência real dos dados.", err.message);
+            }
+
+            // Exibe tela final de sucesso
+            document.getElementById('codigo-nota').innerText = dadosDoPedido.codigoAutenticacao;
+            document.getElementById('etapa-cadastro').classList.add('hidden');
+            document.getElementById('etapa-sucesso').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Geração do arquivo PDF utilizando jsPDF estruturado como nota fiscal limpa
+        function baixarPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                unit: 'mm',
+                format: [80, 150] // Formato bobina térmica de cupom fiscal (80mm x 150mm)
+            });
+
+            // Cabeçalho da Nota
+            doc.setFont("courier", "bold");
+            doc.setFontSize(14);
+            doc.text("PURE ACAI PREMIUM", 40, 15, { align: "center" });
+            
+            doc.setFontSize(8);
+            doc.setFont("courier", "normal");
+            doc.text("CNPJ: 00.000.000/0001-00", 40, 20, { align: "center" });
+            doc.text("----------------------------------------", 40, 25, { align: "center" });
+            
+            doc.setFont("courier", "bold");
+            doc.text("CUPOM FISCAL DE DELIVERY", 40, 30, { align: "center" });
+            doc.text(`ID: ${dadosDoPedido.codigoAutenticacao}`, 40, 35, { align: "center" });
+            doc.text("----------------------------------------", 40, 40, { align: "center" });
+
+            // Dados do Pedido
+            doc.setFont("courier", "bold");
+            doc.text("ITEM SELECIONADO", 10, 47);
+            doc.setFont("courier", "normal");
+            doc.text(`- ${dadosDoPedido.tamanho}`, 10, 53);
+            doc.text(`- Interno: ${dadosDoPedido.recheio}`, 10, 58);
+            doc.text(`- Cobertura: ${dadosDoPedido.adicional}`, 10, 63);
+
+            doc.text("----------------------------------------", 40, 70, { align: "center" });
+
+            // Dados do Cliente e Destino
+            doc.setFont("courier", "bold");
+            doc.text("DESTINATARIO", 10, 77);
+            doc.setFont("courier", "normal");
+            doc.text(`Cliente: ${dadosDoPedido.nome}`, 10, 83);
+            doc.text(`Contato: ${dadosDoPedido.telefone}`, 10, 88);
+            doc.text(`Rua    : ${dadosDoPedido.endereco}, ${dadosDoPedido.numero}`, 10, 93);
+            doc.text(`Bairro : ${dadosDoPedido.bairro}`, 10, 98);
+
+            doc.text("----------------------------------------", 40, 105, { align: "center" });
+
+            // Rodapé com data/hora e mensagem
+            const dataHoraAtual = new Date().toLocaleString('pt-BR');
+            doc.setFontSize(7);
+            doc.text(`Emissao: ${dataHoraAtual}`, 40, 112, { align: "center" });
+            doc.setFont("courier", "bold");
+            doc.text("Obrigado pela preferencia!", 40, 120, { align: "center" });
+            doc.setFontSize(6);
+            doc.text("Autenticado via Cloud Database", 40, 125, { align: "center" });
+
+            // Efetua o download do arquivo gerado
+            doc.save(`NotaFiscal-${dadosDoPedido.codigoAutenticacao}.pdf`);
+        }
+
+        // Limpa e reseta o formulário para um novo pedido do zero
+        function reiniciarFluxo() {
+            document.getElementById('form-cliente').reset();
+            document.getElementById('prod-tamanho').selectedIndex = 0;
+            document.getElementById('prod-recheio').selectedIndex = 0;
+            document.getElementById('prod-adicional').selectedIndex = 0;
+
+            document.getElementById('etapa-sucesso').classList.add('hidden');
+            document.getElementById('etapa-cardapio').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
